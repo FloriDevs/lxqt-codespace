@@ -1,0 +1,12 @@
+{
+  "name": "LXQt Desktop",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "dev",
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": { "label": "LXQt Desktop", "onAutoForward": "openBrowser" 
+}
+  },
+  "postStartCommand": "start-desktop",
+  "runArgs": ["--shm-size=1g"]
+}
