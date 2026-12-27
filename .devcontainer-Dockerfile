@@ -1,0 +1,29 @@
+FROM debian:trixie
+ENV LANG=de_DE.UTF-8
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    sudo git curl ca-certificates unzip locales dbus-x11 xauth \
+    tigervnc-standalone-server 
+tigervnc-tools novnc websockify \
+    lxqt-core lxqt-config openbox qterminal pcmanfm-qt breeze-icon-theme fonts-dejavu \
+    firefox-esr firefox-esr-l10n-de \
+    geany kate thonny \
+    openjdk-21-jdk maven 
+\
+    golang-go gopls \
+    rustup build-essential gdb \
+    python3 python3-pip python3-venv \
+ && sed -i 's/# de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen && locale-gen \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -u 1000 -s /bin/bash dev \
+ && echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/dev
+
+COPY --chmod=755 start-desktop.sh 
+/usr/local/bin/start-desktop
+COPY --chmod=755 ide-install.sh /usr/local/bin/ide-install
+
+USER dev
+RUN rustup default stable && rustup component add rust-analyzer rust-src \
+ && mkdir -p ~/.config/lxqt \
+ && printf '[General]\nwindow_manager=openbox\n' > ~/.config/lxqt/session.conf
